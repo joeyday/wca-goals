@@ -14,16 +14,15 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-EXPORT_PAGE = "https://www.worldcubeassociation.org/export/results"
 LISTED_RE = re.compile(r"\[\{([^}]*)\}")
 
 
 def find_export_url():
-    page = urllib.request.urlopen(EXPORT_PAGE).read().decode()
-    m = re.search(r'https://[^"]+\.tsv\.zip', page)
-    if not m:
+    """Ask the WCA API where the latest TSV export lives (it redirects to the .tsv.zip)."""
+    url = api("/export/public").get("tsv_url")
+    if not url:
         sys.exit("Could not find TSV export link")
-    return m.group(0)
+    return url
 
 
 def api(path):
